@@ -139,6 +139,15 @@ Design notes:
   correct itself.
 * Each round has a budget of 30 operations. Every tool result reports how many remain. This keeps
   rounds focused and limits cost.
+* All tool arguments are required and simple: there are no optional parameters and no
+  "empty string means none" values. An earlier version had optional `outline_color=""`
+  arguments. Gemma kept producing broken JSON for them: the remaining arguments ended up inside
+  that string (`"outline_color": "\"\"`,x1:0,y1:150,..."`), and ADK rejected the call.
+* Each round has a hard limit of 10 Painter model calls (`before_model_callback`). Rejected
+  calls never reach the tool, so they don't use up the operation budget. Without this limit,
+  a model stuck repeating broken calls could stay in one round forever, which happened in a
+  real test run. When the limit is reached, the callback returns a short text reply instead of
+  calling the model. That ends the Painter's turn, and the loop continues normally.
 
 ### Files
 
